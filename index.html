@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment • Jalsxz</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg:     #070B14;
+    --card:   #111827;
+    --border: #1E2D45;
+    --blue:   #4F8EF7;
+    --gold:   #FFD166;
+    --pink:   #F472B6;
+    --green:  #34D399;
+    --text:   #F0F4FF;
+    --muted:  #6B7FA3;
+    --glow:   rgba(79,142,247,0.35);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG ORBS */
+  .bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18; animation: floatOrb 8s ease-in-out infinite; }
+  .orb-1 { width: 500px; height: 500px; background: var(--blue); top: -150px; left: -150px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--pink); bottom: -100px; right: -100px; animation-delay: 3s; }
+  .orb-3 { width: 300px; height: 300px; background: var(--gold); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1.5s; }
+  @keyframes floatOrb {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* HEADER */
+  .header { text-align: center; margin-bottom: 36px; padding-top: 20px; }
+  .avatar-wrap { position: relative; display: inline-block; margin-bottom: 14px; }
+  .avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--pink));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800; color: #fff;
+    box-shadow: 0 0 30px var(--glow);
+    border: 3px solid var(--border);
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .badge-online {
+    position: absolute; bottom: 4px; right: 4px;
+    width: 18px; height: 18px; background: var(--green);
+    border-radius: 50%; border: 3px solid var(--bg);
+    animation: pulseGreen 2s infinite;
+  }
+  @keyframes pulseGreen {
+    0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.5); }
+    50%      { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+  }
+  .header h1 {
+    font-size: 22px; font-weight: 800; letter-spacing: 1px;
+    background: linear-gradient(135deg, var(--text), var(--blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .header-divider { width: 60px; height: 3px; margin: 14px auto 0; background: linear-gradient(90deg, var(--blue), var(--pink)); border-radius: 99px; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* PAYMENT GRID */
+  .payment-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+
+  .pay-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(.4,0,.2,1);
+    position: relative; overflow: hidden;
+    user-select: none;
+  }
+  .pay-card:hover { border-color: var(--blue); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(79,142,247,0.2); }
+  .pay-card:active { transform: scale(0.98); }
+  .pay-card .strip {
+    position: absolute; left: 0; top: 20%; height: 60%;
+    width: 3px; border-radius: 0 3px 3px 0;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .pay-card:hover .strip { opacity: 1; }
+  .card-dana  .strip { background: #1A73E8; }
+  .card-ovo   .strip { background: #7B3FE4; }
+  .card-gopay .strip { background: #00AA5B; }
+  .card-qris  .strip { background: #E53935; }
+
+  .pay-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .icon-dana    { background: linear-gradient(135deg, #1A73E8, #0D47A1); }
+  .icon-ovo     { background: linear-gradient(135deg, #4C2A85, #7B3FE4); }
+  .icon-gopay   { background: linear-gradient(135deg, #1A73E8, #0D47A1); }
+  .icon-qris    { background: linear-gradient(135deg, #E53935, #C62828); }
+
+  .pay-info { flex: 1; }
+  .pay-name { font-size: 15px; font-weight: 700; }
+  .pay-sub  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .arrow-icon { color: var(--muted); font-size: 14px; transition: transform 0.3s; }
+  .pay-card:hover .arrow-icon { color: var(--blue); transform: translateX(3px); }
+
+  /* ── MODAL OVERLAY ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal-sheet {
+    width: 100%; max-width: 480px;
+    background: #0D1321;
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--border);
+    padding: 0 0 40px;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+  .modal-overlay.active .modal-sheet { transform: translateY(0); }
+
+  .modal-handle {
+    width: 40px; height: 4px; background: var(--border);
+    border-radius: 99px; margin: 14px auto 0;
+  }
+
+  .modal-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 20px 24px 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px; margin-bottom: 24px;
+  }
+  .modal-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* NUMBER REVEAL */
+  .number-reveal-wrap { padding: 0 24px; }
+
+  .num-row {
+    display: flex; align-items: center; gap: 5px;
+    margin-bottom: 10px; flex-wrap: nowrap; justify-content: center;
+  }
+  .num-digit {
+    width: 28px; height: 40px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800; color: var(--text);
+    opacity: 0; transform: translateY(20px) scale(0.8);
+    transition: all 0.4s cubic-bezier(.4,0,.2,1);
+    flex-shrink: 0;
+  }
+  .num-digit.shown { opacity: 1; transform: translateY(0) scale(1); }
+  .num-digit.highlight { border-color: var(--blue); box-shadow: 0 0 16px rgba(79,142,247,0.3); color: var(--blue); }
+
+  .separator {
+    font-size: 20px; font-weight: 700; color: var(--muted);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .separator.shown { opacity: 1; }
+
+  .full-number-wrap {
+    margin-top: 20px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    opacity: 0; transform: translateY(10px);
+    transition: all 0.4s 0.3s;
+  }
+  .full-number-wrap.shown { opacity: 1; transform: translateY(0); }
+  .full-number { font-size: 18px; font-weight: 700; letter-spacing: 2px; font-family: monospace; }
+  .copy-btn-modal {
+    background: var(--blue); border: none; border-radius: 10px;
+    padding: 9px 16px; color: #fff; font-size: 12px;
+    font-family: 'Poppins', sans-serif; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .copy-btn-modal:hover { background: #2563EB; transform: scale(1.05); }
+  .copy-btn-modal.copied { background: var(--green); }
+
+  /* QRIS IMAGE */
+  .qris-img-wrap {
+    padding: 0 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .qris-img-box {
+    width: 220px; height: 220px;
+    background: #fff; border-radius: 20px;
+    padding: 12px; box-shadow: 0 0 40px rgba(79,142,247,0.3);
+    overflow: hidden;
+    opacity: 0; transform: scale(0.85);
+    transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .qris-img-box.shown { opacity: 1; transform: scale(1); }
+  .qris-img-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+  .qris-note { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
+  .qris-note span { color: var(--gold); font-weight: 600; }
+
+  /* UNAVAILABLE */
+  .unavailable-wrap {
+    padding: 0 24px; text-align: center;
+  }
+  .unavail-icon { font-size: 48px; margin-bottom: 12px; }
+  .unavail-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .unavail-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* CLOSE BTN */
+  .close-btn {
+    margin: 28px 24px 0;
+    width: calc(100% - 48px);
+    background: transparent;
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 14px; padding: 14px;
+    color: #EF4444; font-size: 14px; font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .close-btn:hover { background: rgba(239,68,68,0.1); color: #ff6b6b; border-color: #EF4444; }
+
+  /* NOTE */
+  .note-box {
+    background: rgba(255,209,102,0.07); border: 1px solid rgba(255,209,102,0.2);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; gap: 12px; align-items: flex-start; margin-bottom: 32px;
+  }
+  .note-box i { color: var(--gold); font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+  .note-box p { font-size: 12px; color: var(--gold); line-height: 1.6; }
+
+  /* SOSMED */
+  .sosmed-grid { display: flex; gap: 12px; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; }
+  .sosmed-card {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px 20px;
+    text-decoration: none; transition: all 0.3s; min-width: 90px; flex: 1;
+  }
+  .sosmed-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+  .sosmed-icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff;
+  }
+  .icon-tiktok { background: linear-gradient(135deg, #010101, #69C9D0); }
+  .icon-ig     { background: linear-gradient(135deg, #F58529, #DD2A7B, #8134AF, #515BD4); }
+  .icon-wa     { background: linear-gradient(135deg, #25D366, #128C7E); }
+  .icon-tg     { background: linear-gradient(135deg, #2AABEE, #1A78A8); }
+  .sosmed-card:hover .icon-tiktok { box-shadow: 0 0 20px rgba(105,201,208,0.5); }
+  .sosmed-card:hover .icon-ig     { box-shadow: 0 0 20px rgba(221,42,123,0.5); }
+  .sosmed-card:hover .icon-wa     { box-shadow: 0 0 20px rgba(37,211,102,0.5); }
+  .sosmed-card:hover .icon-tg     { box-shadow: 0 0 20px rgba(42,171,238,0.5); }
+  .sosmed-name { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+  /* FOOTER */
+  .footer { text-align: center; padding-top: 10px; border-top: 1px solid var(--border); }
+  .footer p { font-size: 11px; color: var(--muted); line-height: 1.8; }
+  .footer span { color: var(--blue); font-weight: 600; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--green); color: #fff; font-size: 13px; font-weight: 600;
+    padding: 12px 24px; border-radius: 99px;
+    box-shadow: 0 8px 30px rgba(52,211,153,0.4);
+    opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 360px) {
+    .num-digit { width: 24px; height: 34px; font-size: 13px; }
+    .sosmed-card { min-width: 70px; padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="avatar-wrap">
+      <div class="avatar"><img src="https://files.catbox.moe/5z3ris.jpg" alt="Jalsxz"></div>
+      <div class="badge-online"></div>
+    </div>
+    <h1>JALSXZ</h1>
+    <p>Seller Akun Telegram Terpercaya</p>
+    <div class="header-divider"></div>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="section-label">Metode Pembayaran</div>
+  <div class="payment-grid">
+
+    <div class="pay-card card-dana" onclick="openModal('dana')">
+      <div class="strip"></div>
+      <div class="pay-icon icon-dana">
+        <span style="font-size:11px;font-weight:900;color:#fff;letter-spacing:-1px">DANA</span>
+      </div>
+      <div class="pay-info">
+        <div class="pay-name">DANA</div>
+        <div class="pay-sub">Klik untuk lihat nomor</div>
+      </div>
+      <i class="fa fa-chevron-right arrow-icon"></i>
+    </div>
+
+    <div class="pay-card card-ovo" onclick="openModal('ovo')">
+      <div class="strip"></div>
+      <div class="pay-icon icon-ovo">
+        <span style="font-size:13px;font-weight:900;color:#fff;letter-spacing:-1px">OVO</span>
+      </div>
+      <div class="pay-info">
+        <div class="pay-name">OVO</div>
+        <div class="pay-sub">Klik untuk lihat nomor</div>
+      </div>
+      <i class="fa fa-chevron-right arrow-icon"></i>
+    </div>
+
+    <div class="pay-card card-gopay" onclick="openModal('gopay')">
+      <div class="strip"></div>
+      <div class="pay-icon icon-gopay">
+        <span style="font-size:10px;font-weight:900;color:#fff;letter-spacing:-1px">GoPay</span>
+      </div>
+      <div class="pay-info">
+        <div class="pay-name">GoPay</div>
+        <div class="pay-sub">Klik untuk lihat info</div>
+      </div>
+      <i class="fa fa-chevron-right arrow-icon"></i>
+    </div>
+
+    <div class="pay-card card-qris" onclick="openModal('qris')">
+      <div class="strip"></div>
+      <div class="pay-icon icon-qris">
+        <span style="font-size:10px;font-weight:900;color:#fff;letter-spacing:-1px">QRIS</span>
+      </div>
+      <div class="pay-info">
+        <div class="pay-name">QRIS</div>
+        <div class="pay-sub">Klik untuk scan QR</div>
+      </div>
+      <i class="fa fa-chevron-right arrow-icon"></i>
+    </div>
+
+  </div>
+
+  <!-- NOTE -->
+  <div class="note-box">
+    <i class="fa fa-triangle-exclamation"></i>
+    <p>Setelah transfer, kirim bukti pembayaran ke admin. Pesanan diproses setelah konfirmasi. A/N: <strong>Jalsxz</strong></p>
+  </div>
+
+  <!-- SOSMED -->
+  <div class="section-label">Temukan Kami</div>
+  <div class="sosmed-grid">
+    <a href="https://www.tiktok.com/@jalsaja1" target="_blank" class="sosmed-card">
+      <div class="sosmed-icon icon-tiktok"><i class="fa-brands fa-tiktok"></i></div>
+      <span class="sosmed-name">TikTok</span>
+    </a>
+    <a href="https://www.instagram.com/jal_saja1?igsh=ejFvczYyMGhocmo0" target="_blank" class="sosmed-card">
+      <div class="sosmed-icon icon-ig"><i class="fa-brands fa-instagram"></i></div>
+      <span class="sosmed-name">Instagram</span>
+    </a>
+    <a href="https://wa.me/620882005802732" target="_blank" class="sosmed-card">
+      <div class="sosmed-icon icon-wa"><i class="fa-brands fa-whatsapp"></i></div>
+      <span class="sosmed-name">WhatsApp</span>
+    </a>
+    <a href="https://t.me/Jals_xz" target="_blank" class="sosmed-card">
+      <div class="sosmed-icon icon-tg"><i class="fa-brands fa-telegram"></i></div>
+      <span class="sosmed-name">Telegram</span>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>© 2026 <span>Jalsxz Store</span> · All rights reserved<br>Seller Akun Telegram Terpercaya 🔵</p>
+  </div>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+
+    <div class="modal-header">
+      <div class="modal-icon" id="modalIcon"></div>
+      <div>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-subtitle" id="modalSubtitle"></div>
+      </div>
+    </div>
+
+    <!-- DANA / OVO content -->
+    <div id="contentNumber" style="display:none;">
+      <div class="number-reveal-wrap">
+        <div class="num-row" id="numRow"></div>
+        <div class="full-number-wrap" id="fullNumWrap">
+          <span class="full-number" id="fullNumText"></span>
+          <button class="copy-btn-modal" id="copyBtnModal" onclick="copyFull()">
+            <i class="fa fa-copy"></i> Salin
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QRIS content -->
+    <div id="contentQris" style="display:none;">
+      <div class="qris-img-wrap">
+        <div class="qris-img-box" id="qrisBox">
+          <img src="https://files.catbox.moe/2070e9.jpg" alt="QRIS Jalsxz">
+        </div>
+        <p class="qris-note">Scan kode di atas menggunakan aplikasi<br>pembayaran manapun.<br><span>All Payment Accepted ✓</span></p>
+      </div>
+    </div>
+
+    <!-- UNAVAILABLE content -->
+    <div id="contentUnavail" style="display:none;">
+      <div class="unavailable-wrap">
+        <div class="unavail-icon">🚫</div>
+        <div class="unavail-title">Tidak Tersedia</div>
+        <div class="unavail-sub" id="unavailMsg"></div>
+      </div>
+    </div>
+
+    <button class="close-btn" onclick="closeModal()">
+      <i class="fa fa-xmark"></i> Tutup
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fa fa-check"></i> Nomor berhasil disalin!</div>
+
+<script>
+  // ── DATA ──
+  const payData = {
+    dana: {
+      number: '0882005802732',
+      title: 'DANA',
+      subtitle: 'Transfer ke nomor berikut',
+      iconClass: 'icon-dana',
+      iconLabel: '<span style="font-size:11px;font-weight:900;color:#fff;letter-spacing:-1px">DANA</span>',
+      type: 'number'
+    },
+    ovo: {
+      title: 'OVO',
+      subtitle: 'Metode pembayaran',
+      iconClass: 'icon-ovo',
+      iconLabel: '<span style="font-size:13px;font-weight:900;color:#fff;letter-spacing:-1px">OVO</span>',
+      type: 'unavail',
+      msg: 'Pembayaran via OVO belum tersedia saat ini.\nSilakan gunakan DANA, GoPay, atau QRIS.'
+    },
+    gopay: {
+      title: 'GoPay',
+      subtitle: 'Metode pembayaran',
+      iconClass: 'icon-gopay',
+      iconLabel: '<span style="font-size:10px;font-weight:900;color:#fff;letter-spacing:-1px">GoPay</span>',
+      type: 'unavail',
+      msg: 'Pembayaran via GoPay belum tersedia saat ini.\nSilakan gunakan DANA atau QRIS.'
+    },
+    qris: {
+      title: 'QRIS',
+      subtitle: 'Scan kode untuk bayar',
+      iconClass: 'icon-qris',
+      iconLabel: '<span style="font-size:10px;font-weight:900;color:#fff;letter-spacing:-1px">QRIS</span>',
+      type: 'qris'
+    }
+  };
+
+  let currentNum = '';
+  let revealTimeout = [];
+
+  function openModal(key) {
+    const d = payData[key];
+    const overlay = document.getElementById('modalOverlay');
+
+    // Set header
+    const icon = document.getElementById('modalIcon');
+    icon.className = 'modal-icon ' + d.iconClass;
+    icon.innerHTML = d.iconLabel;
+    document.getElementById('modalTitle').textContent = d.title;
+    document.getElementById('modalSubtitle').textContent = d.subtitle;
+
+    // Hide all content
+    document.getElementById('contentNumber').style.display = 'none';
+    document.getElementById('contentQris').style.display   = 'none';
+    document.getElementById('contentUnavail').style.display = 'none';
+
+    // Reset
+    revealTimeout.forEach(t => clearTimeout(t));
+    revealTimeout = [];
+
+    if (d.type === 'number') {
+      document.getElementById('contentNumber').style.display = 'block';
+      buildNumberReveal(d.number);
+      currentNum = d.number;
+    } else if (d.type === 'qris') {
+      document.getElementById('contentQris').style.display = 'block';
+      // animate QRIS image
+      setTimeout(() => {
+        document.getElementById('qrisBox').classList.add('shown');
+      }, 200);
+    } else {
+      document.getElementById('contentUnavail').style.display = 'block';
+      document.getElementById('unavailMsg').textContent = d.msg;
+    }
+
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function buildNumberReveal(number) {
+    const row = document.getElementById('numRow');
+    const fullWrap = document.getElementById('fullNumWrap');
+    const fullText = document.getElementById('fullNumText');
+    row.innerHTML = '';
+    fullWrap.classList.remove('shown');
+    fullText.textContent = number;
+
+    // Buat digit satu-satu
+    const digits = number.split('');
+    let delay = 0;
+
+    digits.forEach((ch, i) => {
+      const el = document.createElement('div');
+      el.className = 'num-digit';
+      el.textContent = ch;
+
+      // highlight digit pertama & terakhir
+      if (i === 0 || i === digits.length - 1) el.classList.add('highlight');
+
+      row.appendChild(el);
+
+      const t = setTimeout(() => {
+        el.classList.add('shown');
+      }, delay);
+      revealTimeout.push(t);
+
+      delay += 120;
+    });
+
+    // Tampilkan full number + copy button
+    const tFull = setTimeout(() => {
+      fullWrap.classList.add('shown');
+    }, delay + 100);
+    revealTimeout.push(tFull);
+  }
+
+  function closeModal() {
+    const overlay = document.getElementById('modalOverlay');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+
+    // Reset QRIS
+    document.getElementById('qrisBox').classList.remove('shown');
+
+    // Reset copy btn
+    const btn = document.getElementById('copyBtnModal');
+    btn.innerHTML = '<i class="fa fa-copy"></i> Salin';
+    btn.classList.remove('copied');
+
+    revealTimeout.forEach(t => clearTimeout(t));
+    revealTimeout = [];
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function copyFull() {
+    const text = currentNum;
+    navigator.clipboard.writeText(text).catch(() => {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }).finally ? null : null;
+
+    try { navigator.clipboard.writeText(text); } catch(e) {}
+
+    const btn = document.getElementById('copyBtnModal');
+    btn.innerHTML = '<i class="fa fa-check"></i> Disalin!';
+    btn.classList.add('copied');
+    showToast();
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fa fa-copy"></i> Salin';
+      btn.classList.remove('copied');
+    }, 2000);
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
